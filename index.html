@@ -92,7 +92,29 @@
           </div>
           <div class="summary-counts" id="summary-counts" aria-live="polite"></div>
         </div>
+        <div class="results-toolbar" aria-label="Filter and export results">
+          <div class="filter-group" role="group" aria-label="Filter results">
+            <button class="filter-button" type="button" data-result-filter="all" aria-pressed="true">
+              <span>All</span><span class="filter-count" id="filter-count-all">0</span>
+            </button>
+            <button class="filter-button" type="button" data-result-filter="invalid" aria-pressed="false">
+              <span>Invalid</span><span class="filter-count" id="filter-count-invalid">0</span>
+            </button>
+            <button class="filter-button" type="button" data-result-filter="warnings" aria-pressed="false">
+              <span>Warnings</span><span class="filter-count" id="filter-count-warnings">0</span>
+            </button>
+          </div>
+          <button class="button button-secondary" id="download-csv-button" type="button" disabled>
+            Download filtered CSV
+          </button>
+        </div>
+        <p class="results-page-status" id="results-page-status" role="status" aria-live="polite"></p>
         <div class="result-list" id="result-list"></div>
+        <div class="results-pagination">
+          <button class="button button-secondary" id="show-more-results-button" type="button" hidden>
+            Show next 25
+          </button>
+        </div>
       </section>
     </main>
 

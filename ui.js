@@ -1,4 +1,10 @@
 import { validateIdentifier } from './src/validateIdentifier.js';
+import {
+  DEFAULT_BATCH_SIZE,
+  filterResults,
+  getVisibleResults,
+  buildResultsCsv
+} from './src/results.js';
 
 const input = document.querySelector('#identifiers');
 const checkButton = document.querySelector('#check-button');
@@ -8,6 +14,14 @@ const inputStatus = document.querySelector('#input-status');
 const resultsSection = document.querySelector('#results-section');
 const resultList = document.querySelector('#result-list');
 const summaryCounts = document.querySelector('#summary-counts');
+const pageStatus = document.querySelector('#results-page-status');
+const showMoreButton = document.querySelector('#show-more-results-button');
+const downloadCsvButton = document.querySelector('#download-csv-button');
+const filterButtons = [...document.querySelectorAll('[data-result-filter]')];
+
+let checkedResults = [];
+let activeFilter = 'all';
+let visibleCount = DEFAULT_BATCH_SIZE;
 
 function element(tagName, className, text) {
   const node = document.createElement(tagName);
@@ -100,12 +114,65 @@ function renderResult(result, lineNumber) {
   appendMessageList(card, 'Input adjustments', result.normalizationNotes, 'message-notes');
 
   if (result.formatValid && result.identifierType === 'CIN' && result.decoded?.stateCodeEvidence === 'no-example-found') {
-    // The warning is already shown above; the evidence marker is intentionally not hidden in the UI.
     card.append(element('p', 'evidence-note', 'State name is from the reference list; no public CIN example was located for this code in the current research set.'));
   }
 
   card.setAttribute('aria-label', `Line ${lineNumber}: ${result.identifierType}, ${result.formatValid ? 'format valid' : 'invalid format'}`);
   return card;
+}
+
+function updateFilterControls() {
+  const counts = {
+    all: checkedResults.length,
+    invalid: checkedResults.filter(({ result }) => !result.formatValid).length,
+    warnings: checkedResults.filter(({ result }) => result.warnings?.length > 0).length
+  };
+
+  for (const button of filterButtons) {
+    const filter = button.dataset.resultFilter;
+    button.setAttribute('aria-pressed', String(filter === activeFilter));
+    const count = button.querySelector('.filter-count');
+    if (count) count.textContent = String(counts[filter]);
+  }
+}
+
+function renderCurrentResults() {
+  const filtered = filterResults(checkedResults, activeFilter);
+  const visible = getVisibleResults(filtered, visibleCount);
+
+  resultList.replaceChildren();
+  if (filtered.length === 0) {
+    resultList.append(element('p', 'empty-results', 'No results match this filter.'));
+  } else {
+    for (const { result, lineNumber } of visible) {
+      resultList.append(renderResult(result, lineNumber));
+    }
+  }
+
+  const shownCount = visible.length;
+  pageStatus.textContent = filtered.length === 0
+    ? 'No matching results.'
+    : `Showing ${shownCount} of ${filtered.length} results. CSV export includes all ${filtered.length} matching rows.`;
+  showMoreButton.hidden = shownCount >= filtered.length;
+  showMoreButton.textContent = `Show next ${Math.min(DEFAULT_BATCH_SIZE, filtered.length - shownCount)}`;
+  downloadCsvButton.disabled = filtered.length === 0;
+  updateFilterControls();
+}
+
+function summarizeResults() {
+  const validCount = checkedResults.filter(({ result }) => result.formatValid).length;
+  const invalidCount = checkedResults.length - validCount;
+  const warningCount = checkedResults.filter(({ result }) => result.warnings.length > 0).length;
+
+  summaryCounts.replaceChildren();
+  summaryCounts.append(
+    element('span', 'count-chip count-total', `${checkedResults.length} checked`),
+    element('span', 'count-chip count-valid', `${validCount} format valid`),
+    element('span', 'count-chip count-invalid', `${invalidCount} invalid`)
+  );
+  if (warningCount > 0) {
+    summaryCounts.append(element('span', 'count-chip count-warning', `${warningCount} with warnings`));
+  }
 }
 
 function validateBatch() {
@@ -115,45 +182,57 @@ function validateBatch() {
     .filter(({ value }) => value.trim().length > 0);
 
   if (entries.length === 0) {
+    checkedResults = [];
     resultsSection.hidden = true;
     inputStatus.textContent = 'Enter at least one CIN or LLPIN to check.';
     input.focus();
     return;
   }
 
-  const results = entries.map(({ value, lineNumber }) => ({
+  checkedResults = entries.map(({ value, lineNumber }) => ({
     lineNumber,
     result: validateIdentifier(value)
   }));
+  activeFilter = 'all';
+  visibleCount = DEFAULT_BATCH_SIZE;
 
-  const validCount = results.filter(({ result }) => result.formatValid).length;
-  const invalidCount = results.length - validCount;
-  const warningCount = results.filter(({ result }) => result.warnings.length > 0).length;
-
-  resultList.replaceChildren();
-  for (const { result, lineNumber } of results) {
-    resultList.append(renderResult(result, lineNumber));
-  }
-
-  summaryCounts.replaceChildren();
-  summaryCounts.append(
-    element('span', 'count-chip count-total', `${results.length} checked`),
-    element('span', 'count-chip count-valid', `${validCount} format valid`),
-    element('span', 'count-chip count-invalid', `${invalidCount} invalid`)
-  );
-  if (warningCount > 0) {
-    summaryCounts.append(element('span', 'count-chip count-warning', `${warningCount} with warnings`));
-  }
-
+  summarizeResults();
+  renderCurrentResults();
   resultsSection.hidden = false;
-  inputStatus.textContent = `Checked ${results.length} ${results.length === 1 ? 'identifier' : 'identifiers'}.`;
+  inputStatus.textContent = `Checked ${checkedResults.length} ${checkedResults.length === 1 ? 'identifier' : 'identifiers'}.`;
   resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function downloadFilteredCsv() {
+  const filtered = filterResults(checkedResults, activeFilter);
+  if (filtered.length === 0) return;
+
+  const csv = buildResultsCsv(filtered);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  link.download = `filesure-results-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Keep the object URL alive briefly so mobile browsers can begin the download.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  inputStatus.textContent = `CSV downloaded with ${filtered.length} ${filtered.length === 1 ? 'result' : 'results'} from the ${activeFilter === 'all' ? 'All' : activeFilter} filter.`;
 }
 
 function clearAll() {
   input.value = '';
+  checkedResults = [];
+  activeFilter = 'all';
+  visibleCount = DEFAULT_BATCH_SIZE;
   resultList.replaceChildren();
   summaryCounts.replaceChildren();
+  pageStatus.textContent = '';
+  showMoreButton.hidden = true;
+  downloadCsvButton.disabled = true;
+  updateFilterControls();
   resultsSection.hidden = true;
   inputStatus.textContent = '';
   updateLineCounter();
@@ -162,6 +241,20 @@ function clearAll() {
 
 checkButton.addEventListener('click', validateBatch);
 clearButton.addEventListener('click', clearAll);
+downloadCsvButton.addEventListener('click', downloadFilteredCsv);
+showMoreButton.addEventListener('click', () => {
+  visibleCount += DEFAULT_BATCH_SIZE;
+  renderCurrentResults();
+});
+
+for (const button of filterButtons) {
+  button.addEventListener('click', () => {
+    activeFilter = button.dataset.resultFilter;
+    visibleCount = DEFAULT_BATCH_SIZE;
+    renderCurrentResults();
+  });
+}
+
 input.addEventListener('input', () => {
   updateLineCounter();
   inputStatus.textContent = '';
@@ -174,3 +267,4 @@ input.addEventListener('keydown', (event) => {
 });
 
 updateLineCounter();
+updateFilterControls();
