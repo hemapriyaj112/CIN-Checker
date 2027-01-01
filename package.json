@@ -1,0 +1,11 @@
+{
+  "name": "filesure-cin-llpin-validator",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "CIN and LLPIN format validation with a lightweight local web interface",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js"
+  }
+}

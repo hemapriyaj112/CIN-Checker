@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Check the format of Indian Corporate Identification Numbers (CINs) and LLP Identification Numbers (LLPINs)."
+    />
+    <title>FileSure — CIN &amp; LLPIN Format Checker</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/ui.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="FileSure home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-name">FileSure</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product">Identifier checker</span>
+      </a>
+      <span class="header-note"><span class="status-dot" aria-hidden="true"></span> Format validation only</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">INDIA · CORPORATE IDENTIFIERS</p>
+        <h1 id="page-title">Check CIN &amp; LLPIN formats</h1>
+        <p class="intro-copy">
+          Validate identifier structure and review the information encoded in a CIN.
+          Check several identifiers together, with one entry on each line.
+        </p>
+      </section>
+
+      <section class="work-area" aria-label="Identifier validation">
+        <div class="input-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">INPUT</p>
+              <h2>Your identifiers</h2>
+            </div>
+            <span class="line-counter" id="line-counter">0 entries</span>
+          </div>
+
+          <label class="field-label" for="identifiers">CIN or LLPIN</label>
+          <textarea
+            id="identifiers"
+            name="identifiers"
+            rows="8"
+            spellcheck="false"
+            autocapitalize="characters"
+            autocomplete="off"
+            placeholder="U45200CT2008PTC020783&#10;AAA-1234&#10;U24229RJ2011PTC035033"
+            aria-describedby="input-help"
+          ></textarea>
+          <p class="field-help" id="input-help">
+            Put one identifier on each line. Leading and trailing spaces are trimmed;
+            internal spaces and stray punctuation are reported so you can correct them.
+          </p>
+
+          <div class="action-row">
+            <button class="button button-primary" id="check-button" type="button">
+              Check identifiers <span aria-hidden="true">→</span>
+            </button>
+            <button class="button button-secondary" id="clear-button" type="button">Clear</button>
+            <span class="shortcut-hint">Tip: Ctrl + Enter to check</span>
+          </div>
+          <p class="input-status" id="input-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="notice-panel panel" aria-labelledby="scope-title">
+          <div class="notice-icon" aria-hidden="true">i</div>
+          <div>
+            <p class="section-kicker">IMPORTANT</p>
+            <h2 id="scope-title">What this checker confirms</h2>
+            <p>
+              It checks the identifier's format and decodes supported CIN fields.
+              It does <strong>not</strong> connect to the Ministry of Corporate Affairs
+              or confirm that a registration exists or is active.
+            </p>
+            <div class="scope-label">A passing result means</div>
+            <p class="scope-result">Format valid — MCA registration not checked</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="results-section" id="results-section" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <div>
+            <p class="section-kicker">VALIDATION REPORT</p>
+            <h2 id="results-title">Results</h2>
+          </div>
+          <div class="summary-counts" id="summary-counts" aria-live="polite"></div>
+        </div>
+        <div class="result-list" id="result-list"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>FileSure</span>
+      <span>Format checks only · No MCA lookup is performed</span>
+    </footer>
+  </body>
+</html>

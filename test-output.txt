@@ -1,0 +1,266 @@
+
+> filesure-cin-llpin-validator@0.2.0 test
+> node --test
+
+TAP version 13
+# Subtest: decodes a structurally valid CIN and keeps registry status separate
+ok 1 - decodes a structurally valid CIN and keeps registry status separate
+  ---
+  duration_ms: 2.094614
+  type: 'test'
+  ...
+# Subtest: accepts lowercase CIN and reports uppercase normalization
+ok 2 - accepts lowercase CIN and reports uppercase normalization
+  ---
+  duration_ms: 0.380293
+  type: 'test'
+  ...
+# Subtest: recognizes OPC from government-supported CIN evidence
+ok 3 - recognizes OPC from government-supported CIN evidence
+  ---
+  duration_ms: 0.109034
+  type: 'test'
+  ...
+# Subtest: accepts a structurally correct CIN with an unknown state code but warns
+ok 4 - accepts a structurally correct CIN with an unknown state code but warns
+  ---
+  duration_ms: 0.182385
+  type: 'test'
+  ...
+# Subtest: recognizes TS as a Telangana CIN code backed by a real CIN example
+ok 5 - recognizes TS as a Telangana CIN code backed by a real CIN example
+  ---
+  duration_ms: 0.319732
+  type: 'test'
+  ...
+# Subtest: accepts an older incorporation year instead of assuming companies began after 2000
+ok 6 - accepts an older incorporation year instead of assuming companies began after 2000
+  ---
+  duration_ms: 0.148854
+  type: 'test'
+  ...
+# Subtest: rejects a CIN with year 0000
+ok 7 - rejects a CIN with year 0000
+  ---
+  duration_ms: 0.196146
+  type: 'test'
+  ...
+# Subtest: rejects a future incorporation year
+ok 8 - rejects a future incorporation year
+  ---
+  duration_ms: 0.113441
+  type: 'test'
+  ...
+# Subtest: rejects a CIN with the wrong length
+ok 9 - rejects a CIN with the wrong length
+  ---
+  duration_ms: 0.603389
+  type: 'test'
+  ...
+# Subtest: reports the exact position when O is typed instead of zero
+ok 10 - reports the exact position when O is typed instead of zero
+  ---
+  duration_ms: 0.495667
+  type: 'test'
+  ...
+# Subtest: rejects an invalid listing-status character
+ok 11 - rejects an invalid listing-status character
+  ---
+  duration_ms: 0.196466
+  type: 'test'
+  ...
+# Subtest: rejects a letter in the industry-code segment
+ok 12 - rejects a letter in the industry-code segment
+  ---
+  duration_ms: 0.092069
+  type: 'test'
+  ...
+# Subtest: warns, rather than failing, for an unrecognized three-letter company type
+ok 13 - warns, rather than failing, for an unrecognized three-letter company type
+  ---
+  duration_ms: 0.089175
+  type: 'test'
+  ...
+# Subtest: accepts the assignment LLPIN format AAA-1234
+ok 14 - accepts the assignment LLPIN format AAA-1234
+  ---
+  duration_ms: 0.286332
+  type: 'test'
+  ...
+# Subtest: accepts a hyphenless LLPIN and adds the hyphen for display
+ok 15 - accepts a hyphenless LLPIN and adds the hyphen for display
+  ---
+  duration_ms: 0.276547
+  type: 'test'
+  ...
+# Subtest: accepts lowercase LLPIN and normalizes to uppercase
+ok 16 - accepts lowercase LLPIN and normalizes to uppercase
+  ---
+  duration_ms: 0.093661
+  type: 'test'
+  ...
+# Subtest: trims leading and trailing whitespace
+ok 17 - trims leading and trailing whitespace
+  ---
+  duration_ms: 0.088904
+  type: 'test'
+  ...
+# Subtest: rejects a letter where an LLPIN digit is required
+ok 18 - rejects a letter where an LLPIN digit is required
+  ---
+  duration_ms: 0.127051
+  type: 'test'
+  ...
+# Subtest: rejects a digit where an LLPIN letter is required
+ok 19 - rejects a digit where an LLPIN letter is required
+  ---
+  duration_ms: 0.170657
+  type: 'test'
+  ...
+# Subtest: rejects an LLPIN with the wrong length
+ok 20 - rejects an LLPIN with the wrong length
+  ---
+  duration_ms: 0.122865
+  type: 'test'
+  ...
+# Subtest: rejects an empty identifier
+ok 21 - rejects an empty identifier
+  ---
+  duration_ms: 0.074722
+  type: 'test'
+  ...
+# Subtest: rejects a non-string input safely
+ok 22 - rejects a non-string input safely
+  ---
+  duration_ms: 0.060071
+  type: 'test'
+  ...
+# Subtest: keeps a malformed long CIN classified as CIN even if a hyphen was inserted
+ok 23 - keeps a malformed long CIN classified as CIN even if a hyphen was inserted
+  ---
+  duration_ms: 0.196836
+  type: 'test'
+  ...
+# Subtest: recognizes an FLC code but warns that the description has competing definitions
+ok 24 - recognizes an FLC code but warns that the description has competing definitions
+  ---
+  duration_ms: 0.122815
+  type: 'test'
+  ...
+# Subtest: keeps OR as a recognized Odisha CIN code
+ok 25 - keeps OR as a recognized Odisha CIN code
+  ---
+  duration_ms: 0.067992
+  type: 'test'
+  ...
+# Subtest: recognizes the MCA-documented TG code for Telangana
+ok 26 - recognizes the MCA-documented TG code for Telangana
+  ---
+  duration_ms: 0.056786
+  type: 'test'
+  ...
+# Subtest: recognizes UR from a government-issued Uttarakhand CIN example
+ok 27 - recognizes UR from a government-issued Uttarakhand CIN example
+  ---
+  duration_ms: 0.05315
+  type: 'test'
+  ...
+# Subtest: keeps UA as an unmapped code until CIN-specific evidence is found
+ok 28 - keeps UA as an unmapped code until CIN-specific evidence is found
+  ---
+  duration_ms: 0.149495
+  type: 'test'
+  ...
+# Subtest: LAA-1234 is classified as LLPIN, not CIN
+ok 29 - LAA-1234 is classified as LLPIN, not CIN
+  ---
+  duration_ms: 0.136195
+  type: 'test'
+  ...
+# Subtest: UAB1234 is classified as LLPIN and receives a display hyphen
+ok 30 - UAB1234 is classified as LLPIN and receives a display hyphen
+  ---
+  duration_ms: 0.116907
+  type: 'test'
+  ...
+# Subtest: CT is decoded as Chhattisgarh while CG stays unverified as a CIN segment
+ok 31 - CT is decoded as Chhattisgarh while CG stays unverified as a CIN segment
+  ---
+  duration_ms: 0.163967
+  type: 'test'
+  ...
+# Subtest: normalizes Unicode dash punctuation in LLPIN
+ok 32 - normalizes Unicode dash punctuation in LLPIN
+  ---
+  duration_ms: 0.275324
+  type: 'test'
+  ...
+# Subtest: removes invisible copy/paste characters with a note
+ok 33 - removes invisible copy/paste characters with a note
+  ---
+  duration_ms: 0.191498
+  type: 'test'
+  ...
+# Subtest: HELLO is reported as neither CIN nor LLPIN
+ok 34 - HELLO is reported as neither CIN nor LLPIN
+  ---
+  duration_ms: 0.168654
+  type: 'test'
+  ...
+# Subtest: 20-character CIN candidate reports a CIN length error
+ok 35 - 20-character CIN candidate reports a CIN length error
+  ---
+  duration_ms: 1.164343
+  type: 'test'
+  ...
+# Subtest: 22-character CIN candidate reports a CIN length error
+ok 36 - 22-character CIN candidate reports a CIN length error
+  ---
+  duration_ms: 0.091217
+  type: 'test'
+  ...
+# Subtest: restored common state codes decode Rajasthan, Madhya Pradesh and Punjab
+ok 37 - restored common state codes decode Rajasthan, Madhya Pradesh and Punjab
+  ---
+  duration_ms: 0.116045
+  type: 'test'
+  ...
+# Subtest: recognized standard state codes without a located CIN example are decoded with a warning
+ok 38 - recognized standard state codes without a located CIN example are decoded with a warning
+  ---
+  duration_ms: 0.119991
+  type: 'test'
+  ...
+# Subtest: AAA 1234 tells the user to remove the space
+ok 39 - AAA 1234 tells the user to remove the space
+  ---
+  duration_ms: 0.119931
+  type: 'test'
+  ...
+# Subtest: a CIN with an internal space tells the user exactly what to remove
+ok 40 - a CIN with an internal space tells the user exactly what to remove
+  ---
+  duration_ms: 0.089765
+  type: 'test'
+  ...
+# Subtest: a CIN with a trailing comma tells the user to remove it
+ok 41 - a CIN with a trailing comma tells the user to remove it
+  ---
+  duration_ms: 0.135604
+  type: 'test'
+  ...
+# Subtest: every state-code example in the reference data decodes to its expected state
+ok 42 - every state-code example in the reference data decodes to its expected state
+  ---
+  duration_ms: 0.53812
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.930624
