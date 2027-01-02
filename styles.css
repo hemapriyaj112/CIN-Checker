@@ -161,20 +161,51 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 107
 }
 
 @media (max-width: 600px) {
-  .site-header { height: 62px; padding: 0 17px; }
+  .site-header { height: 56px; padding: 0 15px; }
   .brand { gap: 8px; }
-  .brand-mark { width: 30px; height: 30px; }
+  .brand-mark { width: 29px; height: 29px; }
   .brand-name { font-size: 16px; }
   .brand-product { font-size: 11px; }
   .header-note { font-size: 0; gap: 0; }
   .status-dot { width: 8px; height: 8px; }
-  .page-shell { width: min(100% - 30px, 540px); padding: 35px 0 45px; }
-  .intro { margin-bottom: 25px; }
-  h1 { font-size: 33px; }
-  .intro-copy { font-size: 14px; }
-  .input-panel { padding: 20px 17px; }
-  .notice-panel { padding: 20px 17px; }
-  .shortcut-hint { width: 100%; margin-left: 0; }
+
+  /* Keep the first task controls high on a phone-sized screen. */
+  .page-shell { width: min(100% - 28px, 540px); padding: 12px 0 40px; }
+  .intro { margin-bottom: 10px; }
+  .intro .eyebrow { margin-bottom: 4px; }
+  h1 { margin-bottom: 0; font-size: 27px; line-height: 1.12; }
+  .intro-copy { display: none; }
+
+  .input-panel { padding: 14px; }
+  .panel-heading { margin-bottom: 12px; }
+  .panel-heading h2 { font-size: 18px; }
+  .field-label { margin-bottom: 5px; }
+  textarea {
+    height: 94px;
+    min-height: 94px;
+    padding: 10px 12px;
+    line-height: 1.45;
+  }
+  .field-help { margin-top: 6px; font-size: 11px; line-height: 1.4; }
+  .action-row { margin-top: 12px; gap: 8px; }
+  .shortcut-hint { display: none; }
+  .input-status { min-height: 0; margin-top: 5px; }
+
+  /* Condense the notice, but keep the registration disclaimer on screen. */
+  .notice-panel { gap: 10px; padding: 12px 14px; }
+  .notice-icon { width: 23px; height: 23px; flex-basis: 23px; font-size: 12px; }
+  .notice-panel .section-kicker,
+  .notice-panel p:not(.scope-result),
+  .scope-label { display: none; }
+  .notice-panel h2 { margin-bottom: 7px; font-size: 14px; line-height: 1.25; }
+  .notice-panel .scope-result {
+    display: block;
+    margin: 0 !important;
+    padding: 9px 10px;
+    font-size: 12px !important;
+    line-height: 1.35;
+  }
+
   .results-heading { align-items: flex-start; flex-direction: column; }
   .summary-counts { justify-content: flex-start; }
   .result-card { padding: 17px 15px; }
