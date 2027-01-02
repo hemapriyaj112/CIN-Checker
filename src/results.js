@@ -3,6 +3,37 @@ export const DEFAULT_BATCH_SIZE = 25;
 const SUPPORTED_FILTERS = new Set(['all', 'invalid', 'warnings']);
 
 /**
+ * Mark repeated cleaned identifiers without changing their validation result.
+ * `validateIdentifier` supplies `normalized`, including case, whitespace,
+ * invisible-character, Unicode-dash and compact-LLPIN cleanup. The first input
+ * line is retained for every later occurrence.
+ */
+export function markDuplicateResults(rows) {
+  const firstSeenLineByIdentifier = new Map();
+
+  return rows.map((row) => {
+    const normalized = row.result?.normalized;
+    const key = typeof normalized === 'string'
+      ? normalized.trim().toUpperCase()
+      : '';
+
+    if (!key) {
+      return { ...row, duplicateOfLineNumber: null };
+    }
+
+    if (!firstSeenLineByIdentifier.has(key)) {
+      firstSeenLineByIdentifier.set(key, row.lineNumber);
+      return { ...row, duplicateOfLineNumber: null };
+    }
+
+    return {
+      ...row,
+      duplicateOfLineNumber: firstSeenLineByIdentifier.get(key)
+    };
+  });
+}
+
+/**
  * Filter result rows. A warning result may still be format-valid; the Warnings
  * filter intentionally includes any result with at least one warning.
  */
@@ -53,6 +84,7 @@ export function buildResultsCsv(rows) {
     'Line',
     'Input',
     'Normalized',
+    'Duplicate of line',
     'Identifier type',
     'Format valid',
     'Result',
@@ -81,6 +113,7 @@ export function buildResultsCsv(rows) {
       row.lineNumber,
       result.input,
       result.normalized,
+      row.duplicateOfLineNumber,
       result.identifierType,
       result.formatValid ? 'Yes' : 'No',
       result.resultLabel,
