@@ -3,7 +3,8 @@ import {
   DEFAULT_BATCH_SIZE,
   filterResults,
   getVisibleResults,
-  buildResultsCsv
+  buildResultsCsv,
+  markDuplicateResults
 } from './src/results.js';
 
 const input = document.querySelector('#identifiers');
@@ -85,7 +86,7 @@ function appendDetails(parent, result) {
   parent.append(details);
 }
 
-function renderResult(result, lineNumber) {
+function renderResult(result, lineNumber, duplicateOfLineNumber) {
   const card = element('article', 'result-card');
   const header = element('div', 'result-card-header');
   const titleGroup = element('div', 'result-title-group');
@@ -106,6 +107,16 @@ function renderResult(result, lineNumber) {
     normalized.append(element('span', 'detail-label', 'Normalized: '));
     normalized.append(element('code', '', result.normalized));
     card.append(normalized);
+  }
+
+  if (duplicateOfLineNumber !== null && duplicateOfLineNumber !== undefined) {
+    const duplicateNote = element(
+      'p',
+      'duplicate-note',
+      `Duplicate of line ${duplicateOfLineNumber} after input cleanup.`
+    );
+    duplicateNote.setAttribute('role', 'note');
+    card.append(duplicateNote);
   }
 
   appendDetails(card, result);
@@ -144,8 +155,8 @@ function renderCurrentResults() {
   if (filtered.length === 0) {
     resultList.append(element('p', 'empty-results', 'No results match this filter.'));
   } else {
-    for (const { result, lineNumber } of visible) {
-      resultList.append(renderResult(result, lineNumber));
+    for (const { result, lineNumber, duplicateOfLineNumber } of visible) {
+      resultList.append(renderResult(result, lineNumber, duplicateOfLineNumber));
     }
   }
 
@@ -189,10 +200,10 @@ function validateBatch() {
     return;
   }
 
-  checkedResults = entries.map(({ value, lineNumber }) => ({
+  checkedResults = markDuplicateResults(entries.map(({ value, lineNumber }) => ({
     lineNumber,
     result: validateIdentifier(value)
-  }));
+  })));
   activeFilter = 'all';
   visibleCount = DEFAULT_BATCH_SIZE;
 

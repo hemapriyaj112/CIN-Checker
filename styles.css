@@ -228,3 +228,15 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 107
   #download-csv-button { width: 100%; }
   .results-page-status { margin-top: 8px; }
 }
+
+.duplicate-note {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--amber);
+  border-radius: 6px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
