@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validateIdentifier } from '../src/validateIdentifier.js';
 import {
   DEFAULT_BATCH_SIZE,
   filterResults,
   getVisibleResults,
-  buildResultsCsv
+  buildResultsCsv,
+  markDuplicateResults
 } from '../src/results.js';
 
 function row(lineNumber, overrides = {}) {
@@ -133,3 +135,50 @@ test('filtered results can be paged without losing later matching rows', () => {
   assert.equal(getVisibleResults(warnings, 25).length, 25);
   assert.equal(getVisibleResults(warnings, 50).length, 30);
 });
+
+test('marks compact and canonical LLPINs as duplicates after real validator cleanup', () => {
+  const rows = [
+    { lineNumber: 2, result: validateIdentifier('aaa1234') },
+    { lineNumber: 5, result: validateIdentifier('AAA-1234') },
+    { lineNumber: 8, result: validateIdentifier('AAA–1234') }
+  ];
+
+  assert.deepEqual(rows.map(({ result }) => result.normalized), ['AAA-1234', 'AAA-1234', 'AAA-1234']);
+  const marked = markDuplicateResults(rows);
+
+  assert.equal(marked[0].duplicateOfLineNumber, null);
+  assert.equal(marked[1].duplicateOfLineNumber, 2);
+  assert.equal(marked[2].duplicateOfLineNumber, 2);
+  assert.equal(rows[1].duplicateOfLineNumber, undefined, 'input rows are not mutated');
+});
+
+test('does not mark unique cleaned identifiers as duplicates', () => {
+  const rows = [
+    row(1, { normalized: 'AAA-1234' }),
+    row(2, { normalized: 'BBB-1234' }),
+    row(3, { normalized: 'U45200CT2008PTC020783' })
+  ];
+
+  const marked = markDuplicateResults(rows);
+  assert.deepEqual(marked.map((item) => item.duplicateOfLineNumber), [null, null, null]);
+});
+
+test('every repeated result points to the first occurrence, not the previous duplicate', () => {
+  const rows = [row(1, { normalized: 'AAA-1234' }), row(3, { normalized: 'AAA-1234' }), row(7, { normalized: 'AAA-1234' })];
+  const marked = markDuplicateResults(rows);
+
+  assert.deepEqual(marked.map((item) => item.duplicateOfLineNumber), [null, 1, 1]);
+});
+
+test('CSV includes the line number of the first matching cleaned identifier', () => {
+  const rows = markDuplicateResults([
+    row(2, { input: 'aaa1234', normalized: 'AAA-1234', identifierType: 'LLPIN' }),
+    row(6, { input: 'AAA-1234', normalized: 'AAA-1234', identifierType: 'LLPIN' })
+  ]);
+
+  const csv = buildResultsCsv(rows);
+  assert.match(csv, /"Normalized","Duplicate of line","Identifier type"/);
+  assert.match(csv, /"2","aaa1234","AAA-1234","","LLPIN"/);
+  assert.match(csv, /"6","AAA-1234","AAA-1234","2","LLPIN"/);
+});
+
